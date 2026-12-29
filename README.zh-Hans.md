@@ -40,6 +40,16 @@
 
 [本机验证](Docs/Verification.md) · [真机验收](Docs/Hardware.md) · [硬件对照](Docs/HardwareFamily.md) · [回归与音频测试](Docs/Validation.md)
 
+## 用 DJI Mic Mini 2 和 Mobile RX 开始或停止听写
+
+使用此分支的本地构建版本，可以直接使用 USB 接收器的音频输入，无需安装虚拟麦克风驱动。已确认所连接的接收器的 USB ID 为 `2CA3:4011`，音频输入名称为 `Wireless Mic Rx`，HID 描述符中有音量加减键。Mini 2 配对键实际发送的事件尚未验证。
+
+1. 将 Mini 2 与 Mobile RX 配对，再通过 USB-C 将接收器连接到 Mac。
+2. 在此项目目录中运行 `./Scripts/build.sh debug`，打开 `build/Products.noindex/PanelPreview.app`。
+3. 在「设备」中选择「仅 USB」，开启「直接使用 USB 麦克风」，并授予输入监控和辅助功能权限。
+4. 在听写应用中选择 `Wireless Mic Rx`，将开始和停止听写的快捷键设为与「快捷键 → 听写」一致。默认快捷键为 ⌃⌥D。
+5. 在「试按」中短按一次配对键，确认只识别到一次听写操作。关闭设置，回到输入框，短按一次开始听写，再按一次停止。
+
 <a id="install"></a>
 ## 用 Homebrew 安装
 

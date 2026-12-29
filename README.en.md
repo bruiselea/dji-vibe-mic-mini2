@@ -40,6 +40,16 @@ The default is **Dictate → Send → Undo**. Choose any order in **Shortcuts �
 
 [Mac test results](Docs/Verification.md) · [Hardware checklist](Docs/Hardware.md)
 
+## Toggle dictation with DJI Mic Mini 2 and Mobile RX
+
+A local build of this fork can use the USB receiver as the microphone without installing the virtual microphone driver. The connected receiver reported USB ID `2CA3:4011`, an audio input named `Wireless Mic Rx` and HID controls for volume up and down. The events sent by the Mini 2 pairing button still need to be verified.
+
+1. Pair the Mini 2 with Mobile RX and connect the receiver to your Mac via USB-C.
+2. Run `./Scripts/build.sh debug` in this fork and open `build/Products.noindex/PanelPreview.app`.
+3. In **Device**, select **USB Only** and turn on **Use USB microphone directly**. Grant Input Monitoring and Accessibility permissions.
+4. Select `Wireless Mic Rx` in your dictation app. Match its start/stop shortcut to **Shortcuts → Dictate**. The default is ⌃⌥D.
+5. In **Practice**, briefly press the pairing button and check that Dictate registers once. Close Settings and return to a text field. Press once to start dictation and again to stop.
+
 <a id="install"></a>
 ## Install with Homebrew
 

@@ -199,29 +199,39 @@ private struct Devices: View {
                 }
             }
             Section {
-                LabeledContent("虚拟麦克风") {
-                    HStack(spacing: 9) {
-                        if let level = hub.meter.level {
-                            ProgressView(value: Double(level)).frame(width: 64)
-                                .accessibilityLabel("虚拟麦克风电平")
-                                .accessibilityValue(hub.meter.decibels)
-                                .help(hub.meter.decibels)
-                        }
-                        Text(hub.microphoneLabel)
-                            .foregroundStyle(.secondary).help(hub.deviceNameHint)
-                        if hub.reloadingAudio {
-                            ProgressView().controlSize(.small)
-                        } else if hub.audio.component.canReload {
-                            Button("重启音频…") { confirmReload = true }
-                                .disabled(!hub.canReloadAudio)
-                                .alert("重启系统音频", isPresented: $confirmReload) {
-                                    Button("取消", role: .cancel) {}
-                                    Button("重启音频", role: .destructive) { hub.reloadAudio() }
-                                } message: {
-                                    Text("所有应用的声音会短暂中断，需要管理员授权。也可以稍后重启 Mac。")
-                                }
-                        } else if !hub.audio.inputReady {
-                            Link("修复说明", destination: ProjectLinks.repair)
+                if hub.preference == .usb {
+                    Toggle("直接使用 USB 麦克风", isOn: $hub.directUSBInput)
+                        .help("直接使用 USB 麦克风时，仅使用听写快捷键。")
+                        .toggleStyle(.switch)
+                        .disabled(hub.dictation.active || hub.reloadingAudio)
+                }
+                if hub.usesDirectUSBInput {
+                    LabeledContent("麦克风", value: hub.audio.receiver?.name ?? localized("未连接"))
+                } else {
+                    LabeledContent("虚拟麦克风") {
+                        HStack(spacing: 9) {
+                            if let level = hub.meter.level {
+                                ProgressView(value: Double(level)).frame(width: 64)
+                                    .accessibilityLabel("虚拟麦克风电平")
+                                    .accessibilityValue(hub.meter.decibels)
+                                    .help(hub.meter.decibels)
+                            }
+                            Text(hub.microphoneLabel)
+                                .foregroundStyle(.secondary).help(hub.deviceNameHint)
+                            if hub.reloadingAudio {
+                                ProgressView().controlSize(.small)
+                            } else if hub.audio.component.canReload {
+                                Button("重启音频…") { confirmReload = true }
+                                    .disabled(!hub.canReloadAudio)
+                                    .alert("重启系统音频", isPresented: $confirmReload) {
+                                        Button("取消", role: .cancel) {}
+                                        Button("重启音频", role: .destructive) { hub.reloadAudio() }
+                                    } message: {
+                                        Text("所有应用的声音会短暂中断，需要管理员授权。也可以稍后重启 Mac。")
+                                    }
+                            } else if !hub.audio.inputReady {
+                                Link("修复说明", destination: ProjectLinks.repair)
+                            }
                         }
                     }
                 }
@@ -237,7 +247,7 @@ private struct Devices: View {
                         }
                     }
                 }
-                if hub.audio.inputReady {
+                if hub.audio.inputReady && !hub.usesDirectUSBInput {
                     LabeledContent("全局听写") {
                         HStack(spacing: 9) {
                             Button {
@@ -266,7 +276,7 @@ private struct Devices: View {
                     }
                 }
                 if hub.dictation.phase != .idle { DictationResult(hub: hub) }
-                if hub.showUSB && hub.usbInventory != .multiple {
+                if hub.showUSB && hub.usbInventory != .multiple && !hub.usesDirectUSBInput {
                     LabeledContent("USB 音频转接") {
                         if hub.microphoneAllowed {
                             Granted()
@@ -276,7 +286,9 @@ private struct Devices: View {
                     }
                 }
             } footer: {
-                if hub.dictation.phase == .idle && (!hub.audio.inputReady || hub.paused ||
+                if hub.usesDirectUSBInput {
+                    Text("在听写应用中选择「Wireless Mic Rx」。短按配对键开始或结束听写。")
+                } else if hub.dictation.phase == .idle && (!hub.audio.inputReady || hub.paused ||
                     hub.audio.virtualRunning && hub.stream == nil ||
                     hub.preference != .bluetooth && hub.usbAttached && !hub.microphoneAllowed) {
                     Text(hub.audioHint)

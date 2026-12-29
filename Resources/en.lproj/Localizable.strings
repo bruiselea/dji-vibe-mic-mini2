@@ -25,6 +25,9 @@
 "蓝牙优先" = "Prefer Bluetooth";
 "仅蓝牙" = "Bluetooth Only";
 "仅 USB" = "USB Only";
+"直接使用 USB 麦克风" = "Use USB microphone directly";
+"直接使用 USB 麦克风时，仅使用听写快捷键。" = "Direct USB input switches shortcuts to Dictation Only.";
+"在听写应用中选择「Wireless Mic Rx」。短按配对键开始或结束听写。" = "Select Wireless Mic Rx in your dictation app. Press the pairing button briefly to start or stop dictation.";
 "发射器" = "Transmitter";
 "自动选择" = "Automatic";
 "已选发射器不在附近" = "Selected transmitter out of range";

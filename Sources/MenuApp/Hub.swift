@@ -70,6 +70,16 @@ final class Hub {
             reconnect()
         }
     }
+    var directUSBInput: Bool {
+        didSet {
+            guard directUSBInput != oldValue else { return }
+            defaults.set(directUSBInput, forKey: "directUSBInput")
+            if directUSBInput { dictationOnly = true }
+            reconnect()
+        }
+    }
+    var usesDirectUSBInput: Bool { preference == .usb && directUSBInput && dictationOnly }
+
     var transmitter: String {
         didSet {
             guard transmitter != oldValue else { return }
@@ -93,6 +103,7 @@ final class Hub {
         didSet {
             guard oldValue != dictationOnly else { return }
             defaults.set(dictationOnly, forKey: "dictationOnly")
+            if !dictationOnly { directUSBInput = false }
             modeChanged()
             if requiresCalibration { guideCalibration() }
         }
@@ -358,6 +369,7 @@ final class Hub {
         let initial = BeatOrder.restored(defaults.array(forKey: "beatOrder") as? [Int], upgrading: existing)
         quickStart = defaults.bool(forKey: "quickStart")
         dictationOnly = defaults.bool(forKey: "dictationOnly")
+        directUSBInput = defaults.bool(forKey: "directUSBInput")
         order = initial
         defaults.set(initial.stored, forKey: "beatOrder")
         input.setOrder(initial)
@@ -378,6 +390,9 @@ final class Hub {
     }
 
     var hasAudioPath: Bool {
+        if usesDirectUSBInput {
+            return link == .usb && usbAttached && audio.receiver != nil
+        }
         guard audioError == nil, audio.inputReady else { return false }
         switch link {
         case .bluetooth: return audio.bluetoothAvailable
@@ -876,7 +891,7 @@ final class Hub {
         var desired = audio.route(
             preference: preference, bluetoothLive: radioState == .live,
             usbAttached: usbAttached, microphoneAllowed: microphoneAllowed,
-            enabled: monitoring)
+            enabled: monitoring && !usesDirectUSBInput)
         if let failedRoute {
             if desired == failedRoute && uptimeMS() < retryAudioAt {
                 desired = nil

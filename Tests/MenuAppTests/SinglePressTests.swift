@@ -131,6 +131,26 @@ import Testing
     #expect(restored.calibratedDelay == 330 && !restored.requiresCalibration)
 }
 
+@MainActor @Test func directUSBInputRequiresUSBOnlyAndDictationOnly() throws {
+    let domain = "test.dji-vibe-mic." + UUID().uuidString
+    let defaults = try #require(UserDefaults(suiteName: domain))
+    defer { defaults.removePersistentDomain(forName: domain) }
+    let hub = Hub(defaults: defaults)
+    hub.preference = .usb
+    hub.setControlLink(.usb, transmitter: nil)
+    #expect(!hub.usesDirectUSBInput)
+    hub.directUSBInput = true
+    #expect(hub.usesDirectUSBInput && hub.visibleActions == [.dictate])
+    #expect(!hub.hasAudioPath)
+    let restored = Hub(defaults: defaults)
+    #expect(restored.usesDirectUSBInput)
+    restored.preference = .bluetooth
+    #expect(!restored.usesDirectUSBInput)
+    restored.preference = .usb
+    restored.dictationOnly = false
+    #expect(!restored.usesDirectUSBInput && !restored.directUSBInput)
+}
+
 @MainActor @Test func directUSBAndPreviewNeverIssueAnEditingAction() async throws {
     for preview in [false, true] {
         let input = Interaction()
