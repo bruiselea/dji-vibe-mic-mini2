@@ -141,6 +141,7 @@ struct Diagnostics: View {
     private var permission: String {
         switch hub.shortcutAccess {
         case .allowed: localized("已允许")
+        case .t3Only: "T3 Code · " + localized("已允许")
         case .waitingForPost: localized("发键尚未就绪")
         case .denied: localized("未授权")
         }

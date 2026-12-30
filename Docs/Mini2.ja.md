@@ -51,6 +51,6 @@ T3 Code (Beta) 0.1.18 の標準キーを対象にしています。T3 Code を�
 
 ### 鍵マークと「Allow access」が出る場合
 
-ボタンの操作は認識されていますが、アプリからのキー送信が許可されていません。Device → Accessibility が「Shortcuts not ready」なら「Allow…」を押して、macOS のキー送信許可をリクエストします。ボタンを押しただけで許可が付与されることはありません。「Open Settings…」が表示される場合は、先に macOS の設定で現在のアプリを確認してください。
+macOS 27.3 以降で T3 Code だけを許可する場合は、Device → Accessibility → **T3 Code…** を押し、dji-vibe-mic が T3 Code を操作するリクエストを確認します。診断画面の Post keystrokes が「T3 Code · Allowed」なら T3 専用の許可が認識されています。入力欄を前面にして試してください。「Set Up Codex」「Test Dictation」は ChatGPT 向けです。
 
-macOS 27.3 でこのリンクから「System & App Protection Override」が開くことがあります。これは Mac とほかのアプリを操作できる広い権限です。許可する場合はアプリの名前とインストール先を確認してください。診断画面の「Post keystrokes」が「Allowed」になってから入力欄で試してください。以前ブロックされた操作が後から実行されることはありません。
+T3 専用の許可では、操作の開始時と送信時に対象を確認し、T3 のプロセスだけにキーを送ります。システム全体への再送はしません。診断の許可表示は送信先で実際に音声入力が始まったことまでは保証しません。ローカルの仮署名ビルドを入れ替えると、Bluetooth と T3 の再許可が必要になることがあります。アプリ別の権限チェックを使うには macOS 27.3 SDK と Swift 6.4.4 以降でビルドしてください。

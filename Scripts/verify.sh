@@ -23,7 +23,10 @@ if grep -REn 'AXUIElementPerformAction|AXUIElementSetAttributeValue|AXEnhancedUs
     grep -REn --exclude=Hub.swift 'CGRequestPostEventAccess' Sources ||
     [[ "$(grep -c 'CGRequestPostEventAccess' Sources/MenuApp/Hub.swift)" != 1 ]] ||
     ! grep -Fq 'func grantShortcutAccess(requestPost: () -> Bool = { CGRequestPostEventAccess() }' Sources/MenuApp/Hub.swift ||
-    grep -REn 'kAXTrustedCheckOptionPrompt|AXIsProcessTrustedWithOptions' Sources ||
+    grep -REn --exclude=Keyboard.swift 'kAXTrustedCheckOptionPrompt|AXIsProcessTrustedWithOptions' Sources ||
+    grep -REn 'kAXTrustedCheckTargetAllApplications' Sources ||
+    [[ "$(grep -c 'AXIsProcessTrustedWithOptions' Sources/MenuApp/Keyboard.swift)" != 1 ]] ||
+    ! grep -Fq 'kAXTrustedCheckOptionTargetBundleIdentifier as String: t3ID' Sources/MenuApp/Keyboard.swift ||
     grep -REn --exclude=Hub.swift 'Privacy_Accessibility' Sources ||
     grep -En 'AXUIElement|AXIsProcessTrusted|Focus\.|ApplicationServices' Sources/MenuApp/CodexSetup.swift; then
     echo 'Setup must use the public Settings link and local illustrations only.' >&2

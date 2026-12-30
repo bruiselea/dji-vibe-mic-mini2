@@ -402,7 +402,7 @@ final class Hub {
         }
     }
 
-    var ready: Bool { controlsEnabled && hasAudioPath && Focus.authorized }
+    var ready: Bool { controlsEnabled && hasAudioPath && Focus.canSendToFrontmost }
     var canPresentSelector: Bool {
         !suspended && !menuVisible && !showingGuide && !reloadingAudio && !dictation.active && editing == nil && calibration == nil
             && (practicing || controlsEnabled)
@@ -596,7 +596,7 @@ final class Hub {
                     self.lastDelivery = .audio
                 } else if NSWorkspace.shared.frontmostApplication?.processIdentifier == getpid() {
                     self.lastDelivery = .settings
-                } else if !Focus.authorized {
+                } else if !Focus.canSendToFrontmost {
                     self.lastDelivery = .denied
                 } else {
                     let target = focus.flatMap { NSRunningApplication(processIdentifier: $0.pid)?.bundleIdentifier }
@@ -985,12 +985,19 @@ final class Hub {
         #endif
         let access = readAccess()
         if shortcutAccess != access { shortcutAccess = access }
-        if access == .allowed { stopAccessCheck() }
+        if access.granted { stopAccessCheck() }
     }
 
     func stopAccessCheck() {
         accessTask?.cancel()
         accessTask = nil
+    }
+
+    func requestT3Access() {
+        input.cancel()
+        _ = Focus.t3Access(prompt: true)
+        checkShortcutAccess()
+        if !shortcutAccess.granted { pollShortcutAccess() }
     }
 
     // The user stays in System Settings while granting access. Reactivation
@@ -999,15 +1006,19 @@ final class Hub {
                              open: (URL) -> Bool = { NSWorkspace.shared.open($0) }) {
         input.cancel()
         checkShortcutAccess()
-        guard shortcutAccess != .allowed else { return }
+        guard !shortcutAccess.granted else { return }
         // Only the explicit permission button may prompt. Never replay a blocked key.
         if shortcutAccess == .waitingForPost && requestPost() {
             checkShortcutAccess()
-            if shortcutAccess == .allowed { return }
+            if shortcutAccess.granted { return }
         } else {
             guard let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"),
                   open(url) else { return }
         }
+        pollShortcutAccess()
+    }
+
+    private func pollShortcutAccess() {
         stopAccessCheck()
         accessTask = Task { [weak self] in
             for attempt in 0..<75 {
@@ -1015,7 +1026,7 @@ final class Hub {
                 catch { return }
                 guard !Task.isCancelled, let self else { return }
                 self.checkShortcutAccess()
-                if self.shortcutAccess == .allowed { return }
+                if self.shortcutAccess.granted { return }
             }
             self?.accessTask = nil
         }
@@ -1050,7 +1061,7 @@ final class Hub {
 
     var diagnosticSummary: String {
         let os = ProcessInfo.processInfo.operatingSystemVersion
-        let shortcutAccess = controlsEnabled ? (Focus.authorized ? "yes" : "no") : "inactive"
+        let shortcutAccess = controlsEnabled ? (Focus.canSendToFrontmost ? "yes" : "no") : "inactive"
         let permissions = [shortcutAccess] + [bluetoothAccess, usbAccess, microphoneAllowed].map { $0 ? "yes" : "no" }
         return [
             "Version \(update.current) · macOS \(os.majorVersion).\(os.minorVersion).\(os.patchVersion)",

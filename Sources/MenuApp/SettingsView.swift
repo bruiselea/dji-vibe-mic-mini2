@@ -236,12 +236,19 @@ private struct Devices: View {
                     }
                 }
                 LabeledContent("辅助功能") {
-                    if hub.shortcutAccess == .allowed {
-                        Granted()
+                    if hub.shortcutAccess.granted {
+                        HStack {
+                            if hub.shortcutAccess == .t3Only { Text(verbatim: "T3 Code") }
+                            Granted()
+                        }
                     } else {
                         HStack(spacing: 9) {
-                            Text(hub.shortcutAccess == .waitingForPost ? localized("发键尚未就绪") : localized("发送快捷键必需"))
-                                .foregroundStyle(.secondary)
+                            if Focus.supportsScopedAccess {
+                                Button { hub.requestT3Access() } label: { Text(verbatim: "T3 Code…") }
+                            } else {
+                                Text(hub.shortcutAccess == .waitingForPost ? localized("发键尚未就绪") : localized("发送快捷键必需"))
+                                    .foregroundStyle(.secondary)
+                            }
                             Button(hub.shortcutAccess == .waitingForPost ? localized("授权…") : localized("打开设置…")) { hub.grantShortcutAccess() }
                                 .accessibilityLabel("授权辅助功能")
                         }

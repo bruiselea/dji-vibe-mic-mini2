@@ -92,15 +92,49 @@ struct Focus {
 
     // Check permission at delivery as well as at the initial press.
     enum Access: Equatable {
-        case denied, waitingForPost, allowed
+        case denied, waitingForPost, t3Only, allowed
+
+        var granted: Bool { self == .allowed || self == .t3Only }
+
+        func route(to bundleID: String?) -> Route? {
+            if granted && bundleID == Focus.t3ID { return .t3 }
+            return self == .allowed ? .global : nil
+        }
+    }
+
+    enum Route { case t3, global }
+    static let t3ID = "com.t3tools.t3code"
+
+    static var supportsScopedAccess: Bool {
+        #if compiler(>=6.4.4)
+        if #available(macOS 27.3, *) { return true }
+        #endif
+        return false
+    }
+
+    // The target-specific AX query is advisory. macOS enforces the actual post.
+    static func t3Access(prompt: Bool = false) -> Bool {
+        #if compiler(>=6.4.4)
+        if #available(macOS 27.3, *) {
+            var options: [String: Any] = [kAXTrustedCheckOptionTargetBundleIdentifier as String: t3ID]
+            if prompt { options[kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String] = true }
+            return AXIsProcessTrustedWithOptions(options as CFDictionary)
+        }
+        #endif
+        return false
     }
 
     static var access: Access {
-        guard AXIsProcessTrusted() else { return .denied }
-        return CGPreflightPostEventAccess() ? .allowed : .waitingForPost
+        if AXIsProcessTrusted() && CGPreflightPostEventAccess() { return .allowed }
+        if t3Access() { return .t3Only }
+        return AXIsProcessTrusted() ? .waitingForPost : .denied
     }
 
     static var authorized: Bool { access == .allowed }
+
+    static var canSendToFrontmost: Bool {
+        access.route(to: NSWorkspace.shared.frontmostApplication?.bundleIdentifier) != nil
+    }
 
     // Like a physical keyboard, leave field selection to the foreground app.
     // Only compare process and normal window IDs, ignoring floating overlays.
@@ -115,10 +149,10 @@ struct Focus {
     static func current(since arrival: Int? = nil,
                         blocked: (DeliveryStatus) -> Void) -> Focus? {
         let started = uptimeMS()
-        guard authorized else { blocked(.denied); return nil }
         guard !IsSecureEventInputEnabled() else { blocked(.secure); return nil }
         guard let app = NSWorkspace.shared.frontmostApplication,
               app.processIdentifier != getpid(), !app.isTerminated else { blocked(.window); return nil }
+        guard access.route(to: app.bundleIdentifier) != nil else { blocked(.denied); return nil }
         guard CGEventSource.flagsState(.combinedSessionState)
             .intersection(Shortcut.mask.union(.maskSecondaryFn)).isEmpty else { blocked(.activity); return nil }
         let stamp = activity()
@@ -198,12 +232,19 @@ struct Focus {
         guard let end = Self.current(blocked: { failure = $0 }) else { return failure }
         if let reason = blockedReason(at: end) { return reason }
         let sequence = Self.events(for: shortcut)
-        guard !sequence.isEmpty, Self.authorized else { return .denied }
+        guard !sequence.isEmpty, let app = NSRunningApplication(processIdentifier: pid),
+              let route = Self.access.route(to: app.bundleIdentifier) else { return .denied }
         guard !IsSecureEventInputEnabled() else { return .secure }
         guard Self.activity() == inputStamp else { return .activity }
         guard NSWorkspace.shared.frontmostApplication?.processIdentifier == pid else { return .window }
         guard uptimeMS() - started < 100 else { return .expired }
-        for event in sequence { event.post(tap: .cghidEventTap) }
+        switch route {
+        case .t3:
+            // Never retry through the system event stream on a scoped grant.
+            for event in sequence { event.postToPid(pid) }
+        case .global:
+            for event in sequence { event.post(tap: .cghidEventTap) }
+        }
         return .posted
     }
 }

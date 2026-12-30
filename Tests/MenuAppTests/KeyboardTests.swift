@@ -71,3 +71,16 @@ import RemoteCore
     #expect(Focus.foregroundWindow(pid: 23, windows: windows) == 42)
     #expect(Focus.foregroundWindow(pid: 26, windows: windows) == nil)
 }
+
+@MainActor @Test func t3PermissionNeverEnablesSystemWideEvents() {
+    let t3 = "com.t3tools.t3code"
+    for access in [Focus.Access.denied, .waitingForPost] {
+        #expect(access.route(to: t3) == nil)
+    }
+    #expect(Focus.Access.t3Only.route(to: t3) == .t3)
+    #expect(Focus.Access.allowed.route(to: t3) == .t3)
+    for target in [nil, "com.openai.codex", "com.t3tools.t3code.helper"] {
+        #expect(Focus.Access.t3Only.route(to: target) == nil)
+    }
+    #expect(Focus.Access.allowed.route(to: "com.openai.codex") == .global)
+}
