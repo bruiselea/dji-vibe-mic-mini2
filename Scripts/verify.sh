@@ -19,7 +19,10 @@ test "$(grep -Ec 'kAudioHardwarePropertyDefault|default(Output|SoundEffects)Devi
 test "$(grep -REh 'AudioObjectSetPropertyData[[:space:]]*\(' Sources Driver | wc -l | tr -d ' ')" = 1
 grep -q 'AudioObjectSetPropertyData(device, &address' Sources/MicAudio/MicAudio.c
 grep -q 'const AudioObjectPropertyAddress address = {VM_PCM,' Sources/MicAudio/MicAudio.c
-if grep -REn 'AXUIElementPerformAction|AXUIElementSetAttributeValue|AXEnhancedUserInterface|CGRequestPostEventAccess' Sources ||
+if grep -REn 'AXUIElementPerformAction|AXUIElementSetAttributeValue|AXEnhancedUserInterface' Sources ||
+    grep -REn --exclude=Hub.swift 'CGRequestPostEventAccess' Sources ||
+    [[ "$(grep -c 'CGRequestPostEventAccess' Sources/MenuApp/Hub.swift)" != 1 ]] ||
+    ! grep -Fq 'func grantShortcutAccess(requestPost: () -> Bool = { CGRequestPostEventAccess() }' Sources/MenuApp/Hub.swift ||
     grep -REn 'kAXTrustedCheckOptionPrompt|AXIsProcessTrustedWithOptions' Sources ||
     grep -REn --exclude=Hub.swift 'Privacy_Accessibility' Sources ||
     grep -En 'AXUIElement|AXIsProcessTrusted|Focus\.|ApplicationServices' Sources/MenuApp/CodexSetup.swift; then

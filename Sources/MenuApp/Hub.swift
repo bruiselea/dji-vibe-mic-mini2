@@ -995,12 +995,19 @@ final class Hub {
 
     // The user stays in System Settings while granting access. Reactivation
     // alone may miss the change. Poll only during this explicit, bounded flow.
-    func grantShortcutAccess(open: (URL) -> Bool = { NSWorkspace.shared.open($0) }) {
+    func grantShortcutAccess(requestPost: () -> Bool = { CGRequestPostEventAccess() },
+                             open: (URL) -> Bool = { NSWorkspace.shared.open($0) }) {
         input.cancel()
         checkShortcutAccess()
-        guard shortcutAccess != .allowed,
-              let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"),
-              open(url) else { return }
+        guard shortcutAccess != .allowed else { return }
+        // Only the explicit permission button may prompt. Never replay a blocked key.
+        if shortcutAccess == .waitingForPost && requestPost() {
+            checkShortcutAccess()
+            if shortcutAccess == .allowed { return }
+        } else {
+            guard let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"),
+                  open(url) else { return }
+        }
         stopAccessCheck()
         accessTask = Task { [weak self] in
             for attempt in 0..<75 {

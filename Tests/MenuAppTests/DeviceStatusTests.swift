@@ -120,7 +120,7 @@ import Testing
         return reads == 1 ? .denied : reads == 2 ? .waitingForPost : .allowed
     }
     var opened = [URL]()
-    hub.grantShortcutAccess { url in opened.append(url); return true }
+    hub.grantShortcutAccess(open: { url in opened.append(url); return true })
     #expect(opened.map(\.absoluteString) == ["x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"])
     #expect(hub.shortcutAccess == .denied)
     for _ in 0..<30 where hub.shortcutAccess != .allowed {
@@ -129,7 +129,7 @@ import Testing
     #expect(hub.shortcutAccess == .allowed)
     try await Task.sleep(for: .milliseconds(500))
     #expect(reads == 3)
-    hub.grantShortcutAccess { _ in Issue.record("already granted"); return false }
+    hub.grantShortcutAccess(open: { _ in Issue.record("already granted"); return false })
     hub.readAccess = { .denied }
     hub.checkShortcutAccess()
     #expect(hub.shortcutAccess == .denied)
@@ -143,8 +143,25 @@ import Testing
     var reads = 0
     hub.readAccess = { reads += 1; return .denied }
     hub.section = .device
-    hub.grantShortcutAccess { _ in true }
+    hub.grantShortcutAccess(open: { _ in true })
     hub.section = .shortcuts
     try await Task.sleep(for: .milliseconds(500))
     #expect(reads == 1)
+}
+
+@MainActor @Test func explicitRequestRechecksPostPermissionBeforeEnablingShortcuts() {
+    let domain = "permission." + UUID().uuidString
+    let defaults = UserDefaults(suiteName: domain)!
+    defer { defaults.removePersistentDomain(forName: domain) }
+    let hub = Hub(defaults: defaults)
+    var requests = 0
+    hub.readAccess = { requests == 0 ? .waitingForPost : .allowed }
+    hub.checkShortcutAccess()
+    #expect(hub.shortcutAccess == .waitingForPost)
+    for _ in 0..<2 {
+        hub.grantShortcutAccess(requestPost: { requests += 1; return true },
+                                open: { _ in Issue.record("unexpected settings fallback"); return false })
+    }
+    #expect(requests == 1)
+    #expect(hub.shortcutAccess == .allowed)
 }
