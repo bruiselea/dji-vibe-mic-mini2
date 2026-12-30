@@ -389,11 +389,15 @@ private struct Shortcuts: View {
         SettingsGroups {
             Section {
                 Toggle("仅使用听写", isOn: $hub.dictationOnly)
-                if !hub.dictationOnly {
+                if hub.dictationOnly {
+                    Toggle("T3 Code 听写后发送", isOn: $hub.sendAfterT3Dictation)
+                } else {
                     Toggle("单击开始听写", isOn: $hub.quickStart)
                 }
             } footer: {
-                if hub.dictationOnly {
+                if hub.dictationOnly && hub.sendAfterT3Dictation {
+                    Text("在空白的 T3 输入框中短按开始，再按停止。转写完成后自动发送。")
+                } else if hub.dictationOnly {
                     Text("短按一次开始听写，再按一次结束。不显示菜单，也不触发发送或撤销。请勿快速双击。")
                 } else if hub.quickStart {
                     Text("Codex 空闲时，短按一次开始听写。正在听写或状态不明时，短按唤醒菜单。")

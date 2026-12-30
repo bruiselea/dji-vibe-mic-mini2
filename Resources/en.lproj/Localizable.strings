@@ -343,3 +343,5 @@
 "提示音正通过 DJI 播放，可能中断按键。请改用扬声器或耳机。" = "Alerts play through DJI and may interrupt the button. Choose speakers or headphones for sound effects.";
 "声音和提示音都通过 DJI 播放，可能中断按键。请改用扬声器或耳机。" = "Sound and alerts play through DJI and may interrupt the button. Choose speakers or headphones for both.";
 "声音设置…" = "Sound Settings…";
+"T3 Code 听写后发送" = "Send after T3 Code dictation";
+"在空白的 T3 输入框中短按开始，再按停止。转写完成后自动发送。" = "In an empty T3 composer, press to start and again to stop. Send automatically after transcription.";

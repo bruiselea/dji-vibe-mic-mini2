@@ -99,6 +99,13 @@ final class Hub {
             modeChanged()
         }
     }
+    @ObservationIgnored private let t3AutoSend = T3AutoSend()
+    var sendAfterT3Dictation: Bool {
+        didSet {
+            defaults.set(sendAfterT3Dictation, forKey: "sendAfterT3Dictation")
+            t3AutoSend.cancel()
+        }
+    }
     var dictationOnly: Bool {
         didSet {
             guard oldValue != dictationOnly else { return }
@@ -111,6 +118,7 @@ final class Hub {
     var visibleActions: [TapAction] { dictationOnly ? [.dictate] : order.actions }
     private(set) var practiceListening = false
     private func modeChanged() {
+        t3AutoSend.cancel()
         cancelCalibration()
         practiceListening = false
         result = nil
@@ -368,6 +376,7 @@ final class Hub {
             .contains { defaults.object(forKey: $0) != nil }
         let initial = BeatOrder.restored(defaults.array(forKey: "beatOrder") as? [Int], upgrading: existing)
         quickStart = defaults.bool(forKey: "quickStart")
+        sendAfterT3Dictation = defaults.bool(forKey: "sendAfterT3Dictation")
         dictationOnly = defaults.bool(forKey: "dictationOnly")
         directUSBInput = defaults.bool(forKey: "directUSBInput")
         order = initial
@@ -601,7 +610,17 @@ final class Hub {
                 } else {
                     let target = focus.flatMap { NSRunningApplication(processIdentifier: $0.pid)?.bundleIdentifier }
                     let shortcut = self.bindings.shortcut(for: gesture, bundleID: target)
-                    self.lastDelivery = focus?.send(shortcut) ?? self.input.blockedReason
+                    if let focus, gesture == .dictate, target == Focus.t3ID,
+                       self.dictationOnly, self.sendAfterT3Dictation,
+                       shortcut == Shortcut(2, [.maskCommand, .maskShift]) {
+                        self.lastDelivery = self.t3AutoSend.toggle(focus, shortcut: shortcut) { [weak self] in
+                            guard let self else { return false }
+                            return self.input.canSend() && self.dictationOnly && self.sendAfterT3Dictation
+                        }
+                    } else {
+                        self.t3AutoSend.cancel()
+                        self.lastDelivery = focus?.send(shortcut) ?? self.input.blockedReason
+                    }
                 }
                 if self.lastDelivery == .posted {
                     // A toggle can take time to surface. Repeated presses
@@ -785,6 +804,7 @@ final class Hub {
     }
 
     private func stopDevices() {
+        t3AutoSend.cancel()
         dictation.interrupt()
         closingDevices = true
         cancelSetup()
@@ -869,6 +889,7 @@ final class Hub {
     func setControlLink(_ next: Link?, transmitter: String?) -> Bool {
         let device = next == .bluetooth ? transmitter : nil
         guard link != next || profileDevice != device else { return false }
+        t3AutoSend.cancel()
         input.reset(pace, changedDevice: true)
         dictation.leaveTest()
         link = next

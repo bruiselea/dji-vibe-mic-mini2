@@ -76,6 +76,10 @@ struct Focus {
     private static let interactions: [CGEventType] = [
         .leftMouseDown, .rightMouseDown, .otherMouseDown, .keyDown, .keyUp, .flagsChanged, .scrollWheel,
     ]
+    static func physicalActivity() -> [UInt32] {
+        interactions.map { CGEventSource.counterForEventType(.hidSystemState, eventType: $0) }
+    }
+
     static func activity() -> [UInt32] {
         interactions.map {
             CGEventSource.counterForEventType(.combinedSessionState, eventType: $0)
