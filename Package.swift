@@ -14,6 +14,7 @@ let package = Package(
         ),
         .target(name: "MicAudio", dependencies: ["LC3"]),
         .target(name: "RemoteCore", dependencies: ["MicAudio"]),
+        .executableTarget(name: "Mini2Probe", dependencies: ["RemoteCore"]),
         .executableTarget(
             name: "MenuApp", dependencies: ["RemoteCore", "MicAudio"],
             swiftSettings: [.defaultIsolation(MainActor.self)]
