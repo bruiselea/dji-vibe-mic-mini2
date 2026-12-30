@@ -3,11 +3,11 @@ import Testing
 import RemoteCore
 @testable import MenuApp
 
-@Test func originalTransmitterNamesOnly() {
+@Test func supportedTransmitterNamesOnly() {
     #expect(MiniName.matches("DJI Mic Mini - 82C069"))
     #expect(MiniName.matches("DJIMicMini-123ABC"))
     #expect(MiniName.matches("DJI Mic Mini"))
-    #expect(!MiniName.matches("DJI Mic Mini 2 - 123456"))
+    #expect(MiniName.matches("DJI Mic Mini 2 - 123456"))
     #expect(!MiniName.matches("DJI Mic Mini 2S - 123456"))
     #expect(!MiniName.matches("other DJI Mic Mini"))
 }

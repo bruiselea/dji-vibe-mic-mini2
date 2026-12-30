@@ -1,4 +1,10 @@
-# dji-vibe-mic
+# dji-vibe-mic-mini2
+
+**[Mini 2 版のビルドと実機確認](Docs/Mini2.ja.md)**　Bluetooth の機種名判定と USB 直接入力に対応した実験版です。ボタンと音声は実機未検証です。以下の Homebrew 手順は初代向けの上流版をインストールします。
+
+---
+
+## dji-vibe-mic (upstream)
 
 <img align="right" width="10%" src="Docs/Icon.png" alt="銀色の DJI 銘板と青いランプが付いた黒い送信機">
 

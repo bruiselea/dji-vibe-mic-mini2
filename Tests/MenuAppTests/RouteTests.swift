@@ -79,6 +79,8 @@ private let ready = AudioRoutes.Snapshot(
 @Test func onlyReceiverNamesMatch() {
     #expect(Receiver.matches("Wireless Mic Rx"))
     #expect(Receiver.matches("DJI Mic Mini"))
+    #expect(Receiver.matches("DJI Mic Mini 2-ABC123"))
+    #expect(!Receiver.matches("DJI Mic Mini 2S-ABC123"))
     #expect(!Receiver.matches("MacBook Air Microphone"))
     #expect(!Receiver.matches("Virtual Wireless Mic Rx"))
     #expect(VM_DEVICE_NAME == "dji-vibe-mic")

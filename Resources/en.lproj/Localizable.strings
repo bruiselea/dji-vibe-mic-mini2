@@ -157,7 +157,7 @@
 "打开系统蓝牙后会自动重连。" = "The transmitter will reconnect when you turn on Bluetooth.";
 "正在确认发射器的配对键数据。" = "Checking the transmitter’s pairing button signal.";
 "请保持发射器开机，稍后会自动重连。" = "Keep the transmitter on. It will reconnect automatically.";
-"只支持一代 DJI Mic Mini 的标准串口。" = "Only the standard serial port on the first DJI Mic Mini is supported.";
+"未找到兼容的 DJI Mic Mini / Mini 2 标准串口（通道 12）。" = "No compatible DJI Mic Mini / Mini 2 serial port (channel 12) found.";
 "长按配对键约 2 秒，在系统蓝牙设置中连接发射器。" = "Hold the pairing button for about 2 seconds, then connect the transmitter in Bluetooth settings.";
 "请按修复说明重新安装与当前版本配套的音频组件。" = "Follow the repair guide to reinstall the matching audio plug-in.";
 "当前组件无法接收声音。请先重新检查，若仍不可用，请查看修复说明。" = "The plug-in can’t receive audio. Check again, then see the repair guide if needed.";

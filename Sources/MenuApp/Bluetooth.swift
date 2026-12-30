@@ -69,7 +69,7 @@ final class Bluetooth: NSObject, CBCentralManagerDelegate {
     private(set) var state: State = .off {
         didSet { if state != oldValue { changed() } }
     }
-    private(set) var name = "DJI Mic Mini"
+    private(set) var name = "DJI Mic Mini 2"
     private var permission: CBCentralManager?
     private var connections: IOBluetoothUserNotification?
     private var sink: ChannelSink?
@@ -129,7 +129,7 @@ final class Bluetooth: NSObject, CBCentralManagerDelegate {
             connections?.unregister()
             connections = nil
             devices.removeAll()
-            name = "DJI Mic Mini"
+            name = "DJI Mic Mini 2"
             if reason == .off || CBManager.authorization != .notDetermined { permission = nil }
             retryAt = 0
             failures = 0
@@ -246,7 +246,7 @@ final class Bluetooth: NSObject, CBCentralManagerDelegate {
         recovery.audio(playback, now: now)
         name = target.name
         address = target.id
-        // Standard Serial Port service on the first-generation transmitter only.
+        // Standard Serial Port service only, including on Mini 2.
         // Do not probe alternative RFCOMM endpoints (especially 10 or 11).
         guard let uuid = IOBluetoothSDPUUID(uuid16: UInt16(kBluetoothSDPUUID16ServiceClassSerialPort.rawValue))
         else { stop(.unsupported); return }

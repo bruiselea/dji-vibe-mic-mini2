@@ -1,4 +1,10 @@
-# dji-vibe-mic
+# dji-vibe-mic-mini2
+
+**[Mini 2 fork setup (Japanese)](Docs/Mini2.ja.md)** · Experimental Bluetooth discovery and direct USB input. Hardware button and audio compatibility remain unverified. The Homebrew instructions below install upstream.
+
+---
+
+## dji-vibe-mic (upstream)
 
 <img align="right" width="10%" src="Docs/Icon.png" alt="은색 DJI 명판과 파란색 표시등이 달린 검은색 송신기">
 

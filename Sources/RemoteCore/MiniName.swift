@@ -1,12 +1,12 @@
 import Foundation
 
-/// The manual shows DJI Mic Mini-XXXXXX. Accept the bare name and the
+/// Match Mini 2 before Mini because the model names overlap. Accept
 /// compact/separated macOS spellings, never an arbitrary model suffix.
 /// This is a discovery filter, not proof of identity.
 public enum MiniName {
     public static func matches(_ name: String) -> Bool {
         let label = name.lowercased().trimmingCharacters(in: .whitespaces)
-        for prefix in ["dji mic mini", "djimicmini"] where label.hasPrefix(prefix) {
+        for prefix in ["dji mic mini 2", "dji mic mini2", "djimicmini2", "dji mic mini", "djimicmini"] where label.hasPrefix(prefix) {
             let rest = label.dropFirst(prefix.count).trimmingCharacters(in: .whitespaces)
             if rest.isEmpty { return true }
             let id: Substring
