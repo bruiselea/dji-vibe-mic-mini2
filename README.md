@@ -1,6 +1,6 @@
 # dji-vibe-mic-mini2
 
-**[Mini 2 版のビルドと実機確認](Docs/Mini2.ja.md)**　Bluetooth の機種名判定と USB 直接入力に対応した実験版です。Mini 2 実機で Bluetooth の状態受信と音声復号を確認しました。以下の Homebrew 手順は初代向けの上流版をインストールします。
+**[Mini 2 版のビルドと実機確認](Docs/Mini2.ja.md)**　Bluetooth の機種名判定と USB 直接入力に対応した実験版です。Mini 2 実機で Bluetooth でのリンクボタン短押しの認識と音声復号を確認しました。以下の Homebrew 手順は初代向けの上流版をインストールします。
 
 ---
 
