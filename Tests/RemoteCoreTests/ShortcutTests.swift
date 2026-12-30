@@ -28,3 +28,21 @@ import RemoteCore
     #expect(Bindings(loaded) == bindings)
     #expect(Bindings([.send: Shortcut(0)])[.send] == Shortcut.standard(.send))
 }
+
+@Test func t3UsesItsLocalDictationShortcutOnlyForDefaultBindings() {
+    var bindings = Bindings()
+    let app = "com.t3tools.t3code"
+    let chord = Shortcut(2, [.maskCommand, .maskShift])
+    #expect(bindings.shortcut(for: .dictate, bundleID: app) == chord)
+    for id in [nil, "com.openai.codex", "com.t3tools.t3code.helper"] {
+        #expect(bindings.shortcut(for: .dictate, bundleID: id) == .standard(.dictate))
+    }
+    for action in [TapAction.send, .undo] {
+        #expect(bindings.shortcut(for: action, bundleID: app) == .standard(action))
+    }
+    #expect(bindings.assign(chord, to: .undo) == true)
+    #expect(bindings.shortcut(for: .dictate, bundleID: app) == .standard(.dictate))
+    let custom = Shortcut(96)
+    bindings = Bindings([.dictate: custom])
+    #expect(bindings.shortcut(for: .dictate, bundleID: app) == custom)
+}

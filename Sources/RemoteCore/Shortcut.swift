@@ -85,6 +85,15 @@ public struct Bindings: Equatable, Sendable {
 
     public subscript(_ g: TapAction) -> Shortcut { values[g] ?? Shortcut.standard(g) }
 
+    /// Keep explicit user assignments and avoid colliding with an editing action.
+    public func shortcut(for action: TapAction, bundleID: String?) -> Shortcut {
+        let t3 = Shortcut(2, [.maskCommand, .maskShift])
+        guard bundleID == "com.t3tools.t3code", action == .dictate,
+              self[action] == .standard(.dictate), self[.send] != t3, self[.undo] != t3
+        else { return self[action] }
+        return t3
+    }
+
     public mutating func assign(_ shortcut: Shortcut, to gesture: TapAction) -> Bool {
         guard shortcut.valid, !TapAction.allCases.contains(where: { $0 != gesture && self[$0] == shortcut }) else {
             return false

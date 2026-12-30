@@ -599,7 +599,9 @@ final class Hub {
                 } else if !Focus.authorized {
                     self.lastDelivery = .denied
                 } else {
-                    self.lastDelivery = focus?.send(self.bindings[gesture]) ?? self.input.blockedReason
+                    let target = focus.flatMap { NSRunningApplication(processIdentifier: $0.pid)?.bundleIdentifier }
+                    let shortcut = self.bindings.shortcut(for: gesture, bundleID: target)
+                    self.lastDelivery = focus?.send(shortcut) ?? self.input.blockedReason
                 }
                 if self.lastDelivery == .posted {
                     // A toggle can take time to surface. Repeated presses

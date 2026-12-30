@@ -399,6 +399,10 @@ private struct Shortcuts: View {
                 ForEach(hub.visibleActions, id: \.self) { gesture in
                     HStack {
                         ActionLabel(gesture: gesture, order: hub.dictationOnly ? nil : hub.order)
+                        if gesture == .dictate, hub.editing == nil,
+                           hub.bindings.shortcut(for: gesture, bundleID: "com.t3tools.t3code") != hub.bindings[gesture] {
+                            Text(verbatim: "T3 Code  ⇧⌘D").font(.caption).foregroundStyle(.secondary)
+                        }
                         Spacer()
                         Button {
                             hub.shortcutIssue = nil
